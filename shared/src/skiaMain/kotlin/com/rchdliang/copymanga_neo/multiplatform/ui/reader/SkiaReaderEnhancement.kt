@@ -8,6 +8,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.jetbrains.skia.impl.use
 
 internal fun createReaderSharpenFilter(amount: Float): ImageFilter =
     RuntimeEffect.makeForShader(READER_SHARPEN_SHADER).use { runtime ->
