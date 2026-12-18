@@ -179,13 +179,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           COPYMANGA_TAP_STRING: ${{ secrets.COPYMANGA_TAP_STRING }}
-        shell: pwsh
-        run: |
-          $requireCfg = if ([string]::IsNullOrWhiteSpace($env:COPYMANGA_TAP_STRING)) { 'false' } else { 'true' }
-          ./gradlew :desktopApp:packageInnoSetup :desktopApp:packageWindowsPortableZip -PenableAndroid=false -PdesktopRuntime=native `
-            "-PrequireOfficialAppConfig=$requireCfg" --no-daemon --no-configuration-cache --max-workers=1 `
-            -Pkotlin.compiler.execution.strategy=in-process `
-            "-Dorg.gradle.jvmargs=-Xmx1536m -Dfile.encoding=UTF-8" --stacktrace
+          ORG_GRADLE_PROJECT_requireOfficialAppConfig: ${{ secrets.COPYMANGA_TAP_STRING != '' && 'true' || 'false' }}
+        run: >-
+          ./gradlew :desktopApp:packageInnoSetup :desktopApp:packageWindowsPortableZip -PenableAndroid=false -PdesktopRuntime=native
+          --no-daemon --no-configuration-cache --max-workers=1
+          -Pkotlin.compiler.execution.strategy=in-process
+          "-Dorg.gradle.jvmargs=-Xmx1536m -Dfile.encoding=UTF-8" --stacktrace
       - name: Verify Windows packaged configuration
         env:
           COPYMANGA_TAP_STRING: ${{ secrets.COPYMANGA_TAP_STRING }}

@@ -27,6 +27,9 @@ jobs:
           --tests '*DownloadPersistenceTest' --tests '*DownloadQueueStoreTest' --tests '*PortableNetworkSettingsTest'
           --tests '*AppDocumentStorageTest' --tests '*NetworkLogDirectoryTest' --tests '*PortableNetworkLogStartupTest' --tests '*PersistentThemeCatalogsTest'
           --tests '*GitHubMetadataTest' --tests '*AboutViewModelTest' --tests '*AppReleaseDownloadTest'
+          --tests '*PortableAppSettingsTest' --tests '*DownloadManagerTest' --tests '*PortableCommentContractTest'
+          --tests '*ReaderSettingsUiTest' --tests '*DownloadSettingsUiTest' --tests '*ReadingDefaultsMenuTest'
+          --tests '*OfflineCommentsTest' --tests '*DesktopBuildMetadataTest' --tests '*ReadmeReaderSettingsRenderTest'
           --no-daemon --max-workers=1 --no-configuration-cache
       - name: Device IPA packaging validation
         run: python3 -m unittest discover -s tests/ci -p 'test_ios_ipa.py'
