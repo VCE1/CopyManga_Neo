@@ -224,12 +224,25 @@ class DownloadManagerTest {
 
     @Test fun downloadsPersistOnlyAfterCompletedImagesAndComments() = runTest {
         val f = Fixture(backgroundScope)
+        f.manager.setDownloadCommentsEnabled(true)
         runCurrent(); f.manager.awaitRestoration()
         f.manager.enqueue(task()); runCurrent()
         assertEquals(1, f.manga.contentCalls)
         assertEquals(1, f.images.calls)
         assertTrue(f.records.hasCompleteFiles(assertNotNull(f.records.getChapter("chapter"))))
         assertTrue(f.records.readComments("chapter")?.complete == true)
+        assertTrue(f.manager.tasks.value.isEmpty())
+        assertTrue(f.queue.load().isEmpty())
+    }
+
+    @Test fun downloadsSkipCommentsByDefaultWhenDisabled() = runTest {
+        val f = Fixture(backgroundScope)
+        runCurrent(); f.manager.awaitRestoration()
+        f.manager.enqueue(task()); runCurrent()
+        assertEquals(1, f.manga.contentCalls)
+        assertEquals(1, f.images.calls)
+        assertTrue(f.records.hasCompleteFiles(assertNotNull(f.records.getChapter("chapter"))))
+        assertNull(f.records.readComments("chapter"))
         assertTrue(f.manager.tasks.value.isEmpty())
         assertTrue(f.queue.load().isEmpty())
     }

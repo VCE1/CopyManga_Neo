@@ -6,6 +6,7 @@ import com.rchdliang.copymanga_neo.multiplatform.ui.components.metadataText
 
 import com.rchdliang.copymanga_neo.multiplatform.ui.components.ActiveRouteLaunchedEffect
 import com.rchdliang.copymanga_neo.multiplatform.ui.components.BackHandler
+import com.rchdliang.copymanga_neo.multiplatform.ui.components.LocalCommentsEnabled
 import com.rchdliang.copymanga_neo.multiplatform.ui.components.LocalUiPlatform
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -32,12 +34,15 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -128,9 +133,13 @@ fun DetailScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val detailGridState = rememberLazyGridState()
     val toastHost = LocalToastHost.current
+    val commentsFeatureEnabled = LocalCommentsEnabled.current
     var pendingTheme by remember(pathWord) { mutableStateOf<Theme?>(null) }
     var showComments by remember(pathWord) { mutableStateOf(false) }
-    if (showComments) uiState.comicDetail?.let { comic ->
+    LaunchedEffect(commentsFeatureEnabled) {
+        if (!commentsFeatureEnabled) showComments = false
+    }
+    if (commentsFeatureEnabled && showComments) uiState.comicDetail?.let { comic ->
         commentsDialog(
             CommentTarget(CommentKind.COMIC, comic.uuid),
             comic.name,
@@ -222,30 +231,47 @@ fun DetailScreen(
 
                 uiState.riskControlReason != null && uiState.comicDetail == null -> {
                     val reason = uiState.riskControlReason.orEmpty()
-                    Column(
-                        modifier = Modifier.align(Alignment.Center),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.Center)
+                            .padding(horizontal = 24.dp)
+                            .widthIn(max = 400.dp),
+                        shape = MaterialTheme.shapes.extraLarge,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Block,
-                            contentDescription = "风控",
-                            tint = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(64.dp)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = "触发风控",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = reason,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(horizontal = 32.dp)
-                        )
+                        Column(
+                            modifier = Modifier.padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Block,
+                                contentDescription = "风控",
+                                tint = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.size(48.dp)
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                text = "触发风控",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = reason.ifBlank { "访问暂时受限，请稍后重试" },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(20.dp))
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                TextButton(onClick = { viewModel.loadDetail(pathWord) }) {
+                                    Text("重试", color = MaterialTheme.colorScheme.primary)
+                                }
+                                FilledTonalButton(onClick = onNavigateBack) {
+                                    Text("返回", color = MaterialTheme.colorScheme.onSecondaryContainer)
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -290,7 +316,7 @@ fun DetailScreen(
                     }
                     DetailContent(
                         comicDetail = uiState.comicDetail!!,
-                        onComments = { showComments = true },
+                        onComments = if (commentsFeatureEnabled) ({ showComments = true }) else null,
                         onAuthorClick = onAuthorClick,
                         onOriginalWorkClick = onOriginalWorkClick,
                         blockedThemes = uiState.blockedThemes,
@@ -383,6 +409,21 @@ fun DetailScreen(
             }
         }
 
+        if (uiState.comicDetail == null && !isWaitingForDetail) {
+            IconButton(
+                onClick = onNavigateBack,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .statusBarsPadding()
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "返回",
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            }
+        }
+
         transitionData?.takeIf { isWaitingForDetail }?.let { loadingData ->
             IconButton(
                 onClick = onNavigateBack,
@@ -443,7 +484,7 @@ fun DetailScreen(
 @Composable
 fun DetailContent(
     comicDetail: ComicInfo,
-    onComments: () -> Unit = {},
+    onComments: (() -> Unit)? = {},
     onAuthorClick: (Author) -> Unit = {},
     onOriginalWorkClick: (com.rchdliang.copymanga_neo.domain.model.ComicOriginalWork) -> Unit = {},
     blockedThemes: List<Theme> = emptyList(),

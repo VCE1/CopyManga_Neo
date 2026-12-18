@@ -87,7 +87,7 @@ function fixture(t) {
   fs.writeFileSync(path.join(directory, 'ios-device-build.json'), JSON.stringify({
     commit: meta.commit, version: meta.version, build: String(meta.versionCode),
     commitCount: meta.commitCount, buildVersion: meta.buildVersion,
-    bundleId: 'com.rchdliang.copymanga-neo', platform: 'iphoneos', architecture: 'arm64', signed: false,
+    bundleId: 'sakana.moe.copymanga-neo', platform: 'iphoneos', architecture: 'arm64', signed: false,
     artifact: iosName, sha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(directory, iosName))).digest('hex'),
   }));
   return {root, directory};

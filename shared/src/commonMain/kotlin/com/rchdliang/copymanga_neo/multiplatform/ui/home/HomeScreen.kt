@@ -168,12 +168,12 @@ private fun HomeRiskControlDialog(
                 Text("知道了", color = MaterialTheme.colorScheme.primary)
             }
         },
-//        dismissButton = {
-//            TextButton(onClick = {
-//                onDismiss()
-//                onNavigateToDownloads()
-//            }) { Text("查看本地下载", color = MaterialTheme.colorScheme.primary) }
-//        }
+        dismissButton = {
+            TextButton(onClick = {
+                onDismiss()
+                onNavigateToDownloads()
+            }) { Text("查看本地下载", color = MaterialTheme.colorScheme.primary) }
+        }
     )
 }
 
@@ -244,8 +244,11 @@ fun HomeContent(
             onRefresh = onRefresh,
             modifier = Modifier.fillMaxSize()
         ) {
+            val hasAnyHomeContent = uiState.recComicList.isNotEmpty() || uiState.hotComics.isNotEmpty() ||
+                uiState.newComics.isNotEmpty() || uiState.finishComics.isNotEmpty() ||
+                uiState.rankComics.isNotEmpty() || novels.books.isNotEmpty()
             when {
-                uiState.riskControl != null -> {
+                uiState.riskControl != null && !hasAnyHomeContent -> {
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -321,6 +324,43 @@ fun HomeContent(
                         contentPadding = PaddingValues(bottom = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 12.dp)
                     ) {
+                        if (uiState.riskControl != null) {
+                            item(key = "risk_control_banner") {
+                                Surface(
+                                    shape = MaterialTheme.shapes.extraLarge,
+                                    color = MaterialTheme.colorScheme.errorContainer,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(
+                                            horizontal = if (compact) 0.dp else 8.dp,
+                                            vertical = if (compact) 4.dp else 8.dp
+                                        )
+                                ) {
+                                    Row(
+                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            Icons.Default.Warning, null,
+                                            tint = MaterialTheme.colorScheme.onErrorContainer
+                                        )
+                                        Spacer(Modifier.width(12.dp))
+                                        Text(
+                                            text = "当前网络已被风控，联网已暂停",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onErrorContainer,
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        TextButton(onClick = onNavigateToDownloads) {
+                                            Text("下载", color = MaterialTheme.colorScheme.onErrorContainer)
+                                        }
+                                        TextButton(onClick = onRetryAfterRisk) {
+                                            Text("重试", color = MaterialTheme.colorScheme.onErrorContainer)
+                                        }
+                                    }
+                                }
+                            }
+                        }
                         uiState.filterWarning?.let { warning ->
                             item(key = "filter_warning") {
                                 Surface(

@@ -18,7 +18,7 @@ class MacOSPackagingTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.bundle = self.root / "app/CopyMangaNeo.app"
         self.info = {
-            "CFBundleIdentifier": "com.rchdliang.copymanga_neo.desktop",
+            "CFBundleIdentifier": "sakana.moe.copymanga_neo.desktop",
             "CFBundleShortVersionString": "1.0.40",
             "CFBundleVersion": "40",
             "CFBundleExecutable": "CopyMangaNeo",

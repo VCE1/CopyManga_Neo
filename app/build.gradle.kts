@@ -72,7 +72,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.rchdliang.copymanga_neo"
+        applicationId = "sakana.moe.copymanga_neo"
         minSdk = libs.versions.androidMinSdk.get().toInt()
         targetSdk = libs.versions.androidTargetSdk.get().toInt()
         externalNativeBuild { cmake { arguments += "-DANDROID_STL=c++_static" } }

@@ -27,8 +27,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.AspectRatio
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Notifications
@@ -108,6 +110,9 @@ internal fun SettingsScreen(
         onDictionaryUpdate = viewModel::updateChineseDictionary,
         onWifiOnlyChange = viewModel::setWifiOnlyDownloads,
         onNovelIllustrationBlurChange = viewModel::setBlurNovelIllustrationPreviews,
+        onCommentsEnabledChange = viewModel::setCommentsEnabled,
+        onDownloadChapterCommentsChange = viewModel::setDownloadChapterComments,
+        onIosImageEnhancementChange = viewModel::setIosImageEnhancementEnabled,
         onImageConcurrencyChange = viewModel::setComicImageConcurrency,
         onDownloadLimitChange = viewModel::setComicDownloadLimitKiB,
         onNavigateBack = onNavigateBack,
@@ -142,6 +147,9 @@ internal fun SettingsPage(
     onDictionaryUpdate: () -> Unit = {},
     onWifiOnlyChange: (Boolean) -> Unit = {},
     onNovelIllustrationBlurChange: (Boolean) -> Unit = {},
+    onCommentsEnabledChange: (Boolean) -> Unit = {},
+    onDownloadChapterCommentsChange: (Boolean) -> Unit = {},
+    onIosImageEnhancementChange: (Boolean) -> Unit = {},
     onImageConcurrencyChange: (Int) -> Unit = {},
     onDownloadLimitChange: (Int) -> Unit = {},
     onNavigateBack: () -> Unit,
@@ -301,6 +309,28 @@ internal fun SettingsPage(
                 ProfileSectionTitle("轻小说插图")
                 ProfileSwitchItem(Icons.Outlined.VisibilityOff, "模糊插图预览", "预览防剧透", 0, 1,
                     checked = state.settings.blurNovelIllustrationPreviews, enabled = enabled, onChange = onNovelIllustrationBlurChange)
+                ProfileSectionTitle("评论")
+                ProfileSwitchItem(
+                    Icons.AutoMirrored.Outlined.Comment,
+                    "开启评论功能",
+                    if (state.settings.commentsEnabled) "详情页、阅读器与评论请求已开启" else "已关闭，隐藏全部评论界面且不请求评论",
+                    0, 1,
+                    checked = state.settings.commentsEnabled,
+                    enabled = enabled,
+                    onChange = onCommentsEnabledChange
+                )
+                if (LocalUiPlatform.current?.supportsOptionalImageEnhancement == true) {
+                    ProfileSectionTitle("图片增强（iOS）")
+                    ProfileSwitchItem(
+                        Icons.Outlined.AutoAwesome,
+                        "安装并启用图片增强",
+                        if (state.settings.iosImageEnhancementEnabled) "已启用 Apple Metal 画质修复与 Skia 锐化" else "未启用；按需开启，关闭时不加载着色器与 GPU 缓存",
+                        0, 1,
+                        checked = state.settings.iosImageEnhancementEnabled,
+                        enabled = enabled,
+                        onChange = onIosImageEnhancementChange
+                    )
+                }
                 ProfileSectionTitle("恢复")
                 ProfileListItem(
                     Icons.Outlined.Restore, "恢复阅读默认值", "仅恢复全局默认值",
@@ -308,9 +338,10 @@ internal fun SettingsPage(
             }
 
             SettingsDestination.DOWNLOADS -> {
+                val downloadCount = if (state.settings.commentsEnabled) 4 else 3
                 ProfileSwitchItem(Icons.Outlined.Wifi, "仅 Wi-Fi 下载",
                     if (state.settings.wifiOnlyDownloads) "等待 Wi-Fi 连接后继续任务" else "允许使用当前网络下载",
-                    0, 3, checked = state.settings.wifiOnlyDownloads, enabled = enabled, onChange = onWifiOnlyChange)
+                    0, downloadCount, checked = state.settings.wifiOnlyDownloads, enabled = enabled, onChange = onWifiOnlyChange)
                 val concurrency = state.settings.comicImageConcurrency
                 var draft by remember(concurrency) { mutableStateOf<Int?>(null) }
                 ReadingAdjustmentRow(
@@ -325,7 +356,24 @@ internal fun SettingsPage(
                         draft = null
                     }
                 )
-                DownloadLimitMenu(state.settings.comicDownloadLimitKiB, enabled, onDownloadLimitChange)
+                DownloadLimitMenu(
+                    state.settings.comicDownloadLimitKiB,
+                    enabled,
+                    onDownloadLimitChange,
+                    index = 2,
+                    count = downloadCount
+                )
+                if (state.settings.commentsEnabled) {
+                    ProfileSwitchItem(
+                        Icons.AutoMirrored.Outlined.Comment,
+                        "下载章节时保存评论",
+                        if (state.settings.downloadChapterComments) "离线下载章节后同步保存章节评论" else "默认仅下载章节图片，不请求评论",
+                        3, downloadCount,
+                        checked = state.settings.downloadChapterComments,
+                        enabled = enabled,
+                        onChange = onDownloadChapterCommentsChange
+                    )
+                }
 //                Text(
 //                    "所有图片下载共用此上限。",
 //                    Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
@@ -403,7 +451,13 @@ private fun downloadLimitLabel(limitKiB: Int?): String = when (limitKiB) {
 }
 
 @Composable
-private fun DownloadLimitMenu(limitKiB: Int, enabled: Boolean, onSave: (Int) -> Unit) {
+private fun DownloadLimitMenu(
+    limitKiB: Int,
+    enabled: Boolean,
+    onSave: (Int) -> Unit,
+    index: Int = 2,
+    count: Int = 3
+) {
     var customInput by rememberSaveable { mutableStateOf<String?>(null) }
     AnchoredSelectionMenu(
         choices = downloadLimitChoicesKiB, selected = limitKiB.takeIf { it in downloadLimitChoicesKiB },
@@ -415,7 +469,7 @@ private fun DownloadLimitMenu(limitKiB: Int, enabled: Boolean, onSave: (Int) -> 
     ) { openMenu ->
         ProfileListItem(
             Icons.Outlined.Speed, "漫画下载总限速", supportingText = null,
-            index = 2, count = 3, enabled = enabled, onClick = openMenu,
+            index = index, count = count, enabled = enabled, onClick = openMenu,
             trailingContent = { SelectionMenuValue(downloadLimitLabel(limitKiB), enabled) }
         )
     }

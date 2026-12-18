@@ -93,19 +93,41 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: python3 .github/scripts/prepare-test-signing.py
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            python3 .github/scripts/prepare-test-signing.py
+          else
+            mkdir -p "$RUNNER_TEMP/android-test-signing"
+            chmod 700 "$RUNNER_TEMP/android-test-signing"
+            keytool -genkeypair -v -keystore "$RUNNER_TEMP/android-test-signing/release-keystore.jks" \
+              -storepass "ephemeral-fork-ci" -keypass "ephemeral-fork-ci" \
+              -alias "fork-release" -keyalg RSA -keysize 2048 -validity 3650 \
+              -dname "CN=CopyMangaNeo Fork,O=sakana.moe" >/dev/null 2>&1
+            chmod 600 "$RUNNER_TEMP/android-test-signing/release-keystore.jks"
+            cat > "$GITHUB_WORKSPACE/keystore.properties" <<EOF
+          storeFile=$RUNNER_TEMP/android-test-signing/release-keystore.jks
+          storePassword=ephemeral-fork-ci
+          keyAlias=fork-release
+          keyPassword=ephemeral-fork-ci
+          EOF
+            chmod 600 "$GITHUB_WORKSPACE/keystore.properties"
+          fi
       - name: Build signed release APKs
         env:
           COPYMANGA_TAP_STRING: ${{ secrets.COPYMANGA_TAP_STRING }}
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleRelease -PenableAbiSplits=true -PrequireOfficialAppConfig=true \
+          require_cfg=false
+          if [ -n "$COPYMANGA_TAP_STRING" ]; then require_cfg=true; fi
+          ./gradlew :app:assembleRelease -PenableAbiSplits=true -PrequireOfficialAppConfig="$require_cfg" \
             --no-daemon --no-configuration-cache --max-workers=1 --stacktrace
       - name: Verify release APK signatures and configuration
         env:
           COPYMANGA_TAP_STRING: ${{ secrets.COPYMANGA_TAP_STRING }}
         run: |
-          python3 .github/scripts/verify-app-config.py android 'app/build/outputs/apk/release/*.apk'
+          if [ -n "$COPYMANGA_TAP_STRING" ]; then
+            python3 .github/scripts/verify-app-config.py android 'app/build/outputs/apk/release/*.apk'
+          fi
           build_tools_version=$(python3 .github/scripts/android-sdk-packages.py --build-tools-version)
           for apk in app/build/outputs/apk/release/*.apk; do
             "$ANDROID_HOME/build-tools/$build_tools_version/apksigner" verify "$apk"
@@ -157,12 +179,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           COPYMANGA_TAP_STRING: ${{ secrets.COPYMANGA_TAP_STRING }}
+        shell: pwsh
         run: |
-          ./gradlew :desktopApp:packageInnoSetup :desktopApp:packageWindowsPortableZip -PenableAndroid=false -PdesktopRuntime=native \
-            -PrequireOfficialAppConfig=true --no-daemon --no-configuration-cache --max-workers=1 \
-            -Pkotlin.compiler.execution.strategy=in-process \
+          $requireCfg = if ([string]::IsNullOrWhiteSpace($env:COPYMANGA_TAP_STRING)) { 'false' } else { 'true' }
+          ./gradlew :desktopApp:packageInnoSetup :desktopApp:packageWindowsPortableZip -PenableAndroid=false -PdesktopRuntime=native `
+            "-PrequireOfficialAppConfig=$requireCfg" --no-daemon --no-configuration-cache --max-workers=1 `
+            -Pkotlin.compiler.execution.strategy=in-process `
             "-Dorg.gradle.jvmargs=-Xmx1536m -Dfile.encoding=UTF-8" --stacktrace
       - name: Verify Windows packaged configuration
+        if: ${{ secrets.COPYMANGA_TAP_STRING != '' }}
         env:
           COPYMANGA_TAP_STRING: ${{ secrets.COPYMANGA_TAP_STRING }}
         run: python .github/scripts/verify-app-config.py desktop-native desktopApp/build/compose/binaries/main/graalvm-app/CopyMangaNeo
@@ -223,7 +248,7 @@ jobs:
       - name: Build Kotlin framework, Xcode app and unsigned device IPA
         env:
           COPYMANGA_TAP_STRING: ${{ secrets.COPYMANGA_TAP_STRING }}
-          ORG_GRADLE_PROJECT_requireOfficialAppConfig: 'true'
+          ORG_GRADLE_PROJECT_requireOfficialAppConfig: ${{ secrets.COPYMANGA_TAP_STRING != '' && 'true' || 'false' }}
         run: bash .github/scripts/build-ios-ipa.sh
       - name: Save Kotlin Native toolchain and caches
         if: steps.konan-cache.outputs.cache-hit != 'true'
@@ -232,6 +257,7 @@ jobs:
           path: ~/.konan
           key: ${{ steps.konan-cache.outputs.cache-primary-key }}
       - name: Verify iOS packaged configuration
+        if: ${{ secrets.COPYMANGA_TAP_STRING != '' }}
         env:
           COPYMANGA_TAP_STRING: ${{ secrets.COPYMANGA_TAP_STRING }}
         run: python3 .github/scripts/verify-app-config.py ios 'build/CopyMangaNeo_ios_*_arm64_unsigned.ipa'

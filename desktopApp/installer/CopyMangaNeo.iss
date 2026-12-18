@@ -24,11 +24,11 @@
 
 [Setup]
 ; 固定标识保证后续 Inno Setup 版本覆盖安装到同一目录。
-AppId=com.rchdliang.copymanga_neo.desktop
+AppId=sakana.moe.copymanga_neo.desktop
 AppName=CopyManga Neo
 AppVersion={#AppVersion}
 VersionInfoVersion={#FileVersion}
-AppPublisher=rchdliang
+AppPublisher=sakana.moe
 DefaultDirName={localappdata}\Programs\CopyMangaNeo
 DefaultGroupName=CopyManga Neo
 PrivilegesRequired=lowest
@@ -94,8 +94,8 @@ Type: files; Name: "{app}\.nucleus-executable-type"
 #endif
 
 [Icons]
-Name: "{userprograms}\CopyManga Neo"; Filename: "{app}\CopyMangaNeo.exe"; WorkingDir: "{app}"; AppUserModelID: "com.rchdliang.copymanga_neo.desktop"
-Name: "{userdesktop}\CopyManga Neo"; Filename: "{app}\CopyMangaNeo.exe"; WorkingDir: "{app}"; Tasks: desktopicon; AppUserModelID: "com.rchdliang.copymanga_neo.desktop"
+Name: "{userprograms}\CopyManga Neo"; Filename: "{app}\CopyMangaNeo.exe"; WorkingDir: "{app}"; AppUserModelID: "sakana.moe.copymanga_neo.desktop"
+Name: "{userdesktop}\CopyManga Neo"; Filename: "{app}\CopyMangaNeo.exe"; WorkingDir: "{app}"; Tasks: desktopicon; AppUserModelID: "sakana.moe.copymanga_neo.desktop"
 
 [Run]
 Filename: "{app}\CopyMangaNeo.exe"; WorkingDir: "{app}"; Description: "{cm:LaunchApp}"; Flags: nowait postinstall skipifsilent

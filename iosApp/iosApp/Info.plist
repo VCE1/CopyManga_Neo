@@ -8,7 +8,7 @@
 	</array>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>com.rchdliang.copymanga-neo.downloads.resume</string>
+		<string>sakana.moe.copymanga-neo.downloads.resume</string>
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER).downloads.live.*</string>
 	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

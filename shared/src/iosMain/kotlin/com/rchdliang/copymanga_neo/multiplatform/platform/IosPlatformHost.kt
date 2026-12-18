@@ -59,6 +59,7 @@ class IosPlatformHost(
     override val supportedProxyModes = listOf(ProxyMode.SYSTEM, ProxyMode.DIRECT)
     override val supportsPredictiveBack = true
     override val supportsScreenOrientation get() = windowPolicy != null
+    override val supportsOptionalImageEnhancement = true
     override fun batteryStatuses() = iosReaderBatteryStatuses()
     private val warnings = MutableStateFlow<List<String>>(emptyList())
     val capabilityWarnings: StateFlow<List<String>> = warnings

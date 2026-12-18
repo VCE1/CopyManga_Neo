@@ -31,6 +31,9 @@ data class AppSettings(
     val autoCheckUpdates: Boolean = true,
     val predictiveBackEnabled: Boolean = true,
     val simplifyNovelText: Boolean = true,
+    val commentsEnabled: Boolean = false,
+    val downloadChapterComments: Boolean = false,
+    val iosImageEnhancementEnabled: Boolean = false,
     val themePalette: AppThemePalette = AppThemePalette(),
     val ignoredUpdateBuild: Int? = null
 )

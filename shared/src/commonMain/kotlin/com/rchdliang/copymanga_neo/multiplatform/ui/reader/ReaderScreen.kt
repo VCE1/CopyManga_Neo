@@ -31,17 +31,23 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.outlined.AspectRatio
 import androidx.compose.material3.CircularWavyProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
@@ -127,13 +133,18 @@ fun ReaderScreen(
     val currentChapter = uiState as? ReaderUiState.Success
     val tools by viewModel.toolsSettings.collectAsStateWithLifecycle()
     val readerBookmarks by viewModel.bookmarks.collectAsStateWithLifecycle()
+    val commentsFeatureEnabled = com.rchdliang.copymanga_neo.multiplatform.ui.components.LocalCommentsEnabled.current
     val commentsAllowed by viewModel.commentsAllowed.collectAsStateWithLifecycle()
+    val effectiveCommentsAllowed = commentsFeatureEnabled && commentsAllowed
     val closedChapters by viewModel.closedChapters.collectAsStateWithLifecycle()
     val appending by viewModel.appending.collectAsStateWithLifecycle()
     val catalog by viewModel.catalog.collectAsStateWithLifecycle()
     var commentChapter by remember(comicPathWord) { mutableStateOf<String?>(null) }
+    LaunchedEffect(commentsFeatureEnabled) {
+        if (!commentsFeatureEnabled) commentChapter = null
+    }
     var commentRefreshVersion by remember(comicPathWord) { mutableIntStateOf(0) }
-    if (commentChapter != null && currentChapter != null && commentsAllowed && commentChapter !in closedChapters) {
+    if (commentChapter != null && currentChapter != null && effectiveCommentsAllowed && commentChapter !in closedChapters) {
         CommentsDialog(
             target = CommentTarget(CommentKind.CHAPTER, commentChapter.orEmpty()),
             title = currentChapter.chapters.firstOrNull { it.uuid == commentChapter }?.content?.chapterName
@@ -156,7 +167,9 @@ fun ReaderScreen(
     val screenOrient = remember(screenOrientationPref) {
         ScreenOrientationSetting.fromName(screenOrientationPref)
     }
-    if (LocalRouteActive.current) services.platform.ImmersiveEffect(screenOrient.takeIf { preferences != null })
+    if (LocalRouteActive.current && uiState !is ReaderUiState.RiskControl && uiState !is ReaderUiState.Error) {
+        services.platform.ImmersiveEffect(screenOrient.takeIf { preferences != null })
+    }
 
     ActiveRouteLaunchedEffect(comicPathWord, chapterPathWord, groupPathWord) {
         viewModel.openReader(comicPathWord, chapterPathWord, groupPathWord, initialPage, initialFraction)
@@ -197,22 +210,61 @@ fun ReaderScreen(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                IconButton(
+                    onClick = onNavigateBack,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .statusBarsPadding()
+                        .padding(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "返回",
+                        tint = Color.White
+                    )
+                }
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.padding(horizontal = 24.dp)
+                ) {
                     Text(
                         "加载失败：${state.message}", color = Color.White,
+                        textAlign = TextAlign.Center,
                         modifier = Modifier.padding(16.dp)
                     )
                     Spacer(Modifier.height(12.dp))
-                    Text(
-                        "点击屏幕重试", color = Color.White,
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        TextButton(onClick = { viewModel.refreshCurrentChapter() }) {
+                            Text("重试", color = Color.White)
+                        }
+                        FilledTonalButton(onClick = onNavigateBack) {
+                            Text("返回")
+                        }
+                    }
                 }
             }
 
-            is ReaderUiState.RiskControl -> ReaderRiskControlContent(
-                state.reason, modifier = Modifier.align(Alignment.Center)
-            )
+            is ReaderUiState.RiskControl -> Box(modifier = Modifier.fillMaxSize()) {
+                IconButton(
+                    onClick = onNavigateBack,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .statusBarsPadding()
+                        .padding(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = "返回",
+                        tint = Color.White
+                    )
+                }
+                ReaderRiskControlContent(
+                    reason = state.reason,
+                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 24.dp),
+                    onBack = onNavigateBack,
+                    onRetry = { viewModel.refreshCurrentChapter() }
+                )
+            }
 
             is ReaderUiState.Success -> ReaderSuccessContent(
                 services = services,
@@ -242,7 +294,8 @@ fun ReaderScreen(
                 onPageLayoutChange = viewModel::setPageLayout,
                 firstPageSingle = preferences?.keepFirstPageSingle ?: true,
                 onFirstPageSingleChange = viewModel::setFirstPageSingle,
-                commentsAllowed = commentsAllowed, closedChapters = closedChapters,
+                commentsAllowed = effectiveCommentsAllowed, closedChapters = closedChapters,
+                commentsFeatureEnabled = commentsFeatureEnabled,
                 commentRefreshVersion = commentRefreshVersion,
                 onCloseComments = viewModel::closeChapterComments,
                 onActivateChapter = { if (routeProgressAllowed(committedActive, reportingLifecycle.currentState)) viewModel.activateChapter(it) },
@@ -292,6 +345,7 @@ fun ReaderSuccessContent(
     tools: ReaderToolsSettings = ReaderToolsSettings(),
     onToolsChange: ((ReaderToolsSettings) -> ReaderToolsSettings) -> Unit = {},
     commentsAllowed: Boolean = false,
+    commentsFeatureEnabled: Boolean = true,
     commentRefreshVersion: Int = 0,
     closedChapters: Set<String> = emptySet(),
     onCloseComments: (String) -> Unit = {},
@@ -432,7 +486,7 @@ fun ReaderSuccessContent(
     }
     val page = ReaderWindowPolicy.pageAt(pages, visibleIndex, visibleKey)
     // 底栏和章末评论共用同一章节的加载状态，角标取 API 总数，避免重复请求。
-    val chapterCommentsViewModel = if (!preview && page != null) {
+    val chapterCommentsViewModel = if (!preview && page != null && commentsFeatureEnabled) {
         services!!.chapterComments(page.chapterUuid)
     } else null
     val chapterCommentsState =
@@ -479,18 +533,18 @@ fun ReaderSuccessContent(
     var dragging by remember { mutableStateOf(false) }
     var sliderPreview by remember { mutableFloatStateOf(0f) }
     var pendingChapter by remember { mutableStateOf<String?>(null) }
-    ActiveRouteLaunchedEffect(showControls, page?.chapterUuid, commentsAllowed, closedChapters) {
+    ActiveRouteLaunchedEffect(showControls, page?.chapterUuid, commentsAllowed, commentsFeatureEnabled, closedChapters) {
         val current = page ?: return@ActiveRouteLaunchedEffect
-        if (showControls && commentsAllowed && current.chapterUuid !in closedChapters) {
+        if (showControls && commentsFeatureEnabled && commentsAllowed && current.chapterUuid !in closedChapters) {
             chapterCommentsViewModel?.load(current.chapterUuid)
         }
     }
     ActiveRouteLaunchedEffect(page?.chapterUuid, chapterCommentsState?.closed) {
         if (chapterCommentsState?.closed == true) page?.let { onCloseComments(it.chapterUuid) }
     }
-    ActiveRouteLaunchedEffect(commentRefreshVersion) {
+    ActiveRouteLaunchedEffect(commentRefreshVersion, commentsFeatureEnabled) {
         val current = page ?: return@ActiveRouteLaunchedEffect
-        if (commentRefreshVersion > 0 && commentsAllowed && current.chapterUuid !in closedChapters) {
+        if (commentRefreshVersion > 0 && commentsFeatureEnabled && commentsAllowed && current.chapterUuid !in closedChapters) {
             chapterCommentsViewModel?.load(current.chapterUuid, refresh = true)
         }
     }
@@ -1223,6 +1277,7 @@ fun ReaderSuccessContent(
                 onComments = { automatic = false; page?.let { onComments(it.chapterUuid) } },
                 commentsEnabled = commentsAllowed && page?.chapterUuid !in closedChapters,
                 commentCount = chapterCommentsState?.page?.total,
+                showCommentsAction = commentsFeatureEnabled,
                 autoRunning = automatic,
                 onAuto = {
                     if (page?.source == null) toast.showToast("返回图片页后可开始自动阅读")
@@ -1280,7 +1335,7 @@ fun ReaderSuccessContent(
             editingInfo = true
         },
         pageLayout = tools.pageLayout,
-        turnSettings = { ReaderToolsOptions(tools, onToolsChange) },
+        turnSettings = { ReaderToolsOptions(tools, onToolsChange, showCommentsOption = commentsFeatureEnabled) },
         loadingSettings = { ReaderLoadingOptions(tools, onToolsChange) },
         pairingSettings = {
             val current = displayedPage ?: page
@@ -1311,16 +1366,56 @@ fun ReaderSuccessContent(
 // ── RiskControl ────────────────────────────────────────────────────
 
 @Composable
-fun ReaderRiskControlContent(reason: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(Icons.Default.Block, "风控", tint = Color.White, modifier = Modifier.size(64.dp))
-        Spacer(Modifier.height(16.dp))
-        Text("触发风控", color = Color.White, style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(8.dp))
-        Text(
-            reason, color = Color.LightGray, style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 32.dp)
-        )
+fun ReaderRiskControlContent(
+    reason: String,
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+    onRetry: (() -> Unit)? = null
+) {
+    Surface(
+        modifier = modifier.widthIn(max = 400.dp),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Icon(
+                Icons.Default.Block,
+                contentDescription = "风控",
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(48.dp)
+            )
+            Spacer(Modifier.height(12.dp))
+            Text(
+                "触发风控",
+                color = MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.titleLarge
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                reason.ifBlank { "访问暂时受限，请稍后重试" },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center
+            )
+            if (onBack != null || onRetry != null) {
+                Spacer(Modifier.height(20.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    onRetry?.let { retry ->
+                        TextButton(onClick = retry) {
+                            Text("重试", color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                    onBack?.let { back ->
+                        FilledTonalButton(onClick = back) {
+                            Text("返回", color = MaterialTheme.colorScheme.onSecondaryContainer)
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$Adb = 'adb',
     [string]$Serial,
     [ValidateRange(1, 20)][int]$Runs = 5,
@@ -10,7 +10,7 @@ param(
 
 # 仅重启显式启用探针的 CMP 包；不清数据、不清全局 logcat、不修改设备设置。
 $ErrorActionPreference = 'Stop'
-$packageName = 'com.rchdliang.copymanga_neo'
+$packageName = 'sakana.moe.copymanga_neo'
 $componentName = "$packageName/.MainActivity"
 $targetArguments = if ($Serial) { @('-s', $Serial) } else { @() }
 function Invoke-Adb {

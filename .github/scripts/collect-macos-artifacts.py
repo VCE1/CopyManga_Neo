@@ -30,7 +30,7 @@ def version_metadata(properties_file, count):
 
 def verify_bundle(bundle, architecture, package_version, build_number, inspect_arch=binary_architectures):
     info = plistlib.loads((bundle / "Contents/Info.plist").read_bytes())
-    if info.get("CFBundleIdentifier") != "com.rchdliang.copymanga_neo.desktop":
+    if info.get("CFBundleIdentifier") != "sakana.moe.copymanga_neo.desktop":
         raise ValueError("Unexpected macOS bundle identifier")
     if info.get("CFBundleShortVersionString") != package_version or str(info.get("CFBundleVersion")) != str(build_number):
         raise ValueError("macOS bundle version does not match the release version and Git commit count")
@@ -76,10 +76,12 @@ def main():
     binary_root = root / "desktopApp/build/compose/binaries/main"
     bundle = binary_root / "app/CopyMangaNeo.app"
     verify_bundle(bundle, args.architecture, package_version, build_number)
-    spec = importlib.util.spec_from_file_location("app_config", root / ".github/scripts/verify-app-config.py")
-    config = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(config)
-    config.verify("desktop", bundle, os.environ.get("COPYMANGA_TAP_STRING", "").strip())
+    tap = os.environ.get("COPYMANGA_TAP_STRING", "").strip()
+    if tap:
+        spec = importlib.util.spec_from_file_location("app_config", root / ".github/scripts/verify-app-config.py")
+        config = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(config)
+        config.verify("desktop", bundle, tap)
     collect_installers(binary_root, root / "desktopApp/build/installer", version, args.architecture)
     print(f"Verified macOS {args.architecture} bundle and collected DMG/ZIP")
 

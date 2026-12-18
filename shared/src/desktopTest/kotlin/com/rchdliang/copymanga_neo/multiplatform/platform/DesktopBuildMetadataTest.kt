@@ -9,7 +9,7 @@ class DesktopBuildMetadataTest {
         assertEquals(portableReleaseBuildInfo, desktopBuildInfo(null))
         assertEquals(System.getProperty("copymanga.expectedVersionName"), portableReleaseBuildInfo.versionName)
         assertEquals(System.getProperty("copymanga.expectedVersionCode").toInt(), portableReleaseBuildInfo.versionCode)
-        assertEquals("com.rchdliang.copymanga_neo", portableReleaseBuildInfo.applicationId)
+        assertEquals("sakana.moe.copymanga_neo", portableReleaseBuildInfo.applicationId)
     }
 
     @Test fun onlyExplicitTrueEnablesDevelopmentFeatures() {

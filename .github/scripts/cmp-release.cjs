@@ -297,7 +297,7 @@ function prepareAssets(directory, meta, sourceBuild, sourceIosBuild) {
   const ios = JSON.parse(fs.readFileSync(path.join(directory, 'ios-device-build.json'), 'utf8'));
   if (ios.commit !== meta.commit || ios.version !== meta.version || String(ios.build) !== String(meta.versionCode) ||
       ios.commitCount !== meta.commitCount || ios.buildVersion !== meta.buildVersion ||
-      ios.bundleId !== 'com.rchdliang.copymanga-neo' || ios.platform !== 'iphoneos' ||
+      ios.bundleId !== 'sakana.moe.copymanga-neo' || ios.platform !== 'iphoneos' ||
       ios.architecture !== 'arm64' || ios.signed !== false || ios.artifact !== iosName || ios.sha256 !== hashes[iosName]) {
     throw new Error('iOS manifest does not match release commit, version, device platform or IPA checksum.');
   }

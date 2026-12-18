@@ -94,6 +94,9 @@ object PortableBackupCodec {
             put("comicDownloadLimitKiB", value.settings.comicDownloadLimitKiB)
             put("simplifyChinese", value.settings.simplifyChinese)
             put("simplifyNovelText", value.settings.simplifyNovelText)
+            put("commentsEnabled", value.settings.commentsEnabled)
+            put("downloadChapterComments", value.settings.downloadChapterComments)
+            put("iosImageEnhancementEnabled", value.settings.iosImageEnhancementEnabled)
         })
         put("readerDefaults", storageJson.encodeToJsonElement(ReaderPreferences.serializer(), value.readerDefaults))
         put("homeRank", storageJson.encodeToJsonElement(HomeRankPreferences.serializer(), value.homeRank))
@@ -136,6 +139,9 @@ object PortableBackupCodec {
         return SettingsBackup(AppSettings(AppThemeMode.valueOf(app.string("themeMode")), app.boolean("wifiOnlyDownloads"), comicImageConcurrency = concurrency, comicDownloadLimitKiB = limit,
             simplifyChinese = if ("simplifyChinese" in app) app.boolean("simplifyChinese") else false,
             simplifyNovelText = if ("simplifyNovelText" in app) app.boolean("simplifyNovelText") else true,
+            commentsEnabled = if ("commentsEnabled" in app) app.boolean("commentsEnabled") else false,
+            downloadChapterComments = if ("downloadChapterComments" in app) app.boolean("downloadChapterComments") else false,
+            iosImageEnhancementEnabled = if ("iosImageEnhancementEnabled" in app) app.boolean("iosImageEnhancementEnabled") else false,
             predictiveBackEnabled = if ("predictiveBackEnabled" in app) app.boolean("predictiveBackEnabled") else true,
             blurNovelIllustrationPreviews = if ("blurNovelIllustrationPreviews" in app) app.boolean("blurNovelIllustrationPreviews") else false), reader, rank, local.toString(), tools.toString(), comics)
     }

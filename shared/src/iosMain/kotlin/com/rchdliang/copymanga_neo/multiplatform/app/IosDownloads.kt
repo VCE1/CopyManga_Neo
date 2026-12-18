@@ -22,7 +22,7 @@ interface IosDownloadActivity {
 
 /** App delegate and the single UIKit scene share one queue, even on a headless background launch. */
 object IosDownloads {
-    private const val RESUME = "com.rchdliang.copymanga-neo.downloads.resume"
+    private const val RESUME = "sakana.moe.copymanga-neo.downloads.resume"
     private const val IDS = "downloads.background.activeIds"
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val creation = Mutex()

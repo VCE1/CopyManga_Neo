@@ -103,7 +103,7 @@ internal fun AboutPage(
         autoCheckError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         ProfileNavigationGroup("应用与开源") {
             ProfileListItem(
-                Icons.AutoMirrored.Outlined.OpenInNew, "GitHub", "项目源码、发布与反馈", 0, 2,
+                Icons.AutoMirrored.Outlined.OpenInNew, "GitHub", "个人自用 Vibe 分支源码与发布（不接 Issue）", 0, 2,
                 onClick = { open(ProjectLinks.GITHUB) })
             ProfileListItem(
                 Icons.Outlined.Code, "第三方库", "使用的库、许可证与开源致谢", 1, 2,

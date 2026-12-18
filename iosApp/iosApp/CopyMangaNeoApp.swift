@@ -16,6 +16,7 @@ final class CopyMangaNeoAppDelegate: UIResponder, UIApplicationDelegate, UNUserN
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         IosDownloads.shared.install(activity: self)
+        IosMetalRestore.shared.install(bridge: IosMetalRestoreBackend())
         #if compiler(>=6.2)
         if #available(iOS 26.0, *), let bundle = Bundle.main.bundleIdentifier,
            let permitted = Bundle.main.object(forInfoDictionaryKey: "BGTaskSchedulerPermittedIdentifiers") as? [String] {

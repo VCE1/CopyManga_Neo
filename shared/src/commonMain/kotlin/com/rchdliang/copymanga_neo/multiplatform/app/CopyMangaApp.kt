@@ -275,9 +275,15 @@ fun CopyMangaApp(
         repositories.retryCloudReadingSync()
     }
     val appImageLoader = remember(platforms.imageLoader) { startupTrace.measureSync("image_loader") { platforms.imageLoader(10) } }
+    val appUiScope = rememberCoroutineScope()
     CompositionLocalProvider(LocalViewModelStoreOwner provides owner, LocalUiPlatform provides platforms.ui, LocalShareViewModel provides share,
         LocalAppImageLoader provides appImageLoader, LocalStartupTrace provides repositories.startupTrace,
         LocalPredictiveBackEnabled provides preferences.predictiveBackEnabled,
+        LocalCommentsEnabled provides preferences.commentsEnabled,
+        LocalIosImageEnhancementEnabled provides preferences.iosImageEnhancementEnabled,
+        LocalEnableIosImageEnhancement provides {
+            appUiScope.launch { repositories.appSettings.setIosImageEnhancementEnabled(true) }
+        },
         LocalReaderCtrlWheelPinchSteps provides platforms.reader.ctrlWheelPinchStepsPerDoubling,
         LocalNovelReaderPlatform provides platforms.novel, LocalComicExportPlatform provides platforms.export) {
         MetadataTextHost(preferences.simplifyChinese, repositories.chineseDictionary, simplifyNovelText = preferences.simplifyNovelText) {

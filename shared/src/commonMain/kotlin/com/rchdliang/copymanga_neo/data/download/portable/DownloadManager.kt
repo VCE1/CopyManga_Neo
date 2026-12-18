@@ -85,6 +85,8 @@ class DownloadManager(
         })
     private val queue = Channel<BookDownloadTask>(UNLIMITED)
     private val imageConcurrency = MutableStateFlow(3)
+    private val includeComments = MutableStateFlow(false)
+    fun setDownloadCommentsEnabled(enabled: Boolean) { includeComments.value = enabled }
     private val bandwidth = DownloadBandwidthLimiter()
     fun setBandwidthLimit(limitKiB: Int) { bandwidth.limitKiB = limitKiB }
 
@@ -250,7 +252,7 @@ class DownloadManager(
                 }
                 val restored = task.withItems(task.items.map {
                     val done =
-                        it.id in complete && (task is NovelDownloadTask ||
+                        it.id in complete && (task is NovelDownloadTask || !includeComments.value ||
                                 commentsRepository.getDownloadedChapterComments(it.id)
                                 .getOrNull()?.complete == true)
                     it.withState(
@@ -1110,22 +1112,27 @@ class DownloadManager(
                 val latest = comicTask(comicPathWord)
                 if (latest?.taskId != task.taskId) return
                 if (latest.chapters.none { it.chapter.uuid == chapterItem.chapter.uuid }) continue
-                updateProgress(
-                    comicPathWord,
-                    statusText = "正在下载章节评论",
-                    speedBytesPerSecond = 0L
-                )
-                val commentResult = downloadCommentsForTask(comicPathWord, chapterItem.chapter.uuid)
-                if (comicDownloadKey(comicPathWord) in pausedTasks || !networkAllowed() || comicDownloadKey(
-                        comicPathWord
-                    ) in networkWaiting
-                ) {
-                    markChapterWaiting(comicPathWord, chapterItem)
-                    return
+                if (includeComments.value) {
+                    updateProgress(
+                        comicPathWord,
+                        statusText = "正在下载章节评论",
+                        speedBytesPerSecond = 0L
+                    )
+                    val commentResult = downloadCommentsForTask(comicPathWord, chapterItem.chapter.uuid)
+                    if (comicDownloadKey(comicPathWord) in pausedTasks || !networkAllowed() || comicDownloadKey(
+                            comicPathWord
+                        ) in networkWaiting
+                    ) {
+                        markChapterWaiting(comicPathWord, chapterItem)
+                        return
+                    }
+                    val warning = if (commentResult.isFailure) "图片已下载，评论下载未完成" else null
+                    markChapterCompleted(comicPathWord, chapterItem, warning)
+                    updateProgress(comicPathWord, statusText = warning ?: "章节和评论下载完成")
+                } else {
+                    markChapterCompleted(comicPathWord, chapterItem, null)
+                    updateProgress(comicPathWord, statusText = "章节下载完成")
                 }
-                val warning = if (commentResult.isFailure) "图片已下载，评论下载未完成" else null
-                markChapterCompleted(comicPathWord, chapterItem, warning)
-                updateProgress(comicPathWord, statusText = warning ?: "章节和评论下载完成")
             } catch (e: SiteRiskControlException) {
                 DownloadLog.w(TAG, "下载章节触发站点风控: ${chapterItem.chapter.name}", e)
                 handleRiskControl(comicPathWord, chapterItem, e.reason)
@@ -1196,8 +1203,11 @@ class DownloadManager(
                 updateProgress(
                     comicPathWord = comicPathWord,
                     status = DownloadTaskStatus.COMPLETED,
-                    statusText = if (finalTask.chapters.any { it.errorMessage != null })
-                        "图片下载完成，部分评论未完整下载" else "章节和评论下载完成",
+                    statusText = when {
+                        finalTask.chapters.any { it.errorMessage != null } -> "图片下载完成，部分评论未完整下载"
+                        includeComments.value -> "章节和评论下载完成"
+                        else -> "章节下载完成"
+                    },
                     currentChapterProgress = 1f,
                     speedBytesPerSecond = 0L,
                     errorMessage = null
@@ -1581,7 +1591,9 @@ class DownloadManager(
         val statusText = when (status) {
             DownloadTaskStatus.COMPLETED -> if (task.kind == DownloadKind.NOVEL) "正文和插图下载完成"
             else if (task.items.any { it.errorMessage != null })
-                "图片下载完成，部分评论未完整下载" else "章节和评论下载完成"
+                "图片下载完成，部分评论未完整下载"
+            else if (includeComments.value) "章节和评论下载完成"
+            else "章节下载完成"
 
             DownloadTaskStatus.ERROR -> "${task.errorCount} 项下载失败"
             DownloadTaskStatus.PAUSED_BY_RISK -> old?.statusText ?: "触发风控，已暂停下载"

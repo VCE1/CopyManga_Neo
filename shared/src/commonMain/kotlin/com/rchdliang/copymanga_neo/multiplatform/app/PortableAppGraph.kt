@@ -132,7 +132,9 @@ class PortableAppGraph private constructor(
                 val appSettings = PortableAppSettings(documents)
                 // 只读一次应用设置，并尽早交给宿主；加载页不必等所有仓库就绪才能使用正确主题。
                 probe.measure("app_settings") { appSettings.initialize().getOrThrow() }
-                services.onAppSettingsReady(appSettings.settings.first())
+                val initialAppSettings = appSettings.settings.first()
+                val latestAppSettings = MutableStateFlow(initialAppSettings)
+                services.onAppSettingsReady(initialAppSettings)
                 val readerPreferences = PortableReaderPreferences(documents)
                 val readerTools = PortableReaderTools(documents)
                 val syncEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST)
@@ -213,9 +215,14 @@ class PortableAppGraph private constructor(
                     WebDavDocuments(listOf(localReading.webDav, annotations.webDav, progress.webDav, shelfReading.webDav)),
                     WebDavTransport(logs::record) { engine() }, scopedRestore::blocksSync, backupMutex, syncEvents)
                 val records = DownloadRecords(documents, cache)
-                val comments = PortableCommentRepository(client, DownloadedCommentStore(records))
+                val comments = PortableCommentRepository(client, DownloadedCommentStore(records)) {
+                    latestAppSettings.value.commentsEnabled
+                }
                 val manager = DownloadManager(manga, records, cache, KtorDownloadImageTransport(downloadServices.clientProvider, networkState = state),
                     downloadServices.runtime, DownloadQueueStore(documents), downloadServices.networkPolicy, network, comments, access, novels, session, appScope, deferRestoration = true, sourceGeneration = { state.snapshot.generation })
+                manager.setImageConcurrency(initialAppSettings.comicImageConcurrency)
+                manager.setBandwidthLimit(initialAppSettings.comicDownloadLimitKiB)
+                manager.setDownloadCommentsEnabled(initialAppSettings.commentsEnabled && initialAppSettings.downloadChapterComments)
                 val downloads = PortableDownloadRepository(records, manager, access)
                 val dictionary = portableChineseDictionary(documents, client)
                 val metadataConverters = dictionary.enabledConverters(appSettings)
@@ -253,13 +260,12 @@ class PortableAppGraph private constructor(
                     probe.mark("background_ready")
                 }
                 // 系统通知可在首帧前提交下载命令，首次参数不能依赖异步 collect 的调度顺序。
-                val initialDownloadSettings = appSettings.settings.first()
-                manager.setImageConcurrency(initialDownloadSettings.comicImageConcurrency)
-                manager.setBandwidthLimit(initialDownloadSettings.comicDownloadLimitKiB)
                 appScope.launch {
                     appSettings.settings.collect {
+                        latestAppSettings.value = it
                         manager.setImageConcurrency(it.comicImageConcurrency)
                         manager.setBandwidthLimit(it.comicDownloadLimitKiB)
+                        manager.setDownloadCommentsEnabled(it.commentsEnabled && it.downloadChapterComments)
                     }
                 }
                 val loaders = AppResourcePool<Int, ImageLoader> { it.shutdown() }

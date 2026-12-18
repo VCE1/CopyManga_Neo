@@ -54,7 +54,7 @@ fun main(args: Array<String>) {
     // Desktop defaults to the legacy selection menu, which bypasses the reader's menu provider.
     ComposeFoundationFlags.isNewContextMenuEnabled = true
     System.setProperty("java.net.useSystemProxies", "true")
-    System.setProperty("nucleus.app.aumid", "com.rchdliang.copymanga_neo.desktop")
+    System.setProperty("nucleus.app.aumid", "sakana.moe.copymanga_neo.desktop")
     System.setProperty("nucleus.app.name", "CopyManga Neo")
     val instance = try { DesktopInstanceGuard.acquire(dataDirectory()) }
     catch (failure: Exception) {

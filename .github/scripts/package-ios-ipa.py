@@ -9,7 +9,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-BUNDLE_ID = "com.rchdliang.copymanga-neo"
+BUNDLE_ID = "sakana.moe.copymanga-neo"
 
 def version_properties(path):
     return dict(tuple(part.strip() for part in line.split("=", 1))

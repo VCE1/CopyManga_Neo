@@ -20,6 +20,9 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.selection.selectableGroup
 import com.rchdliang.copymanga_neo.domain.model.ReaderToolsSettings
+import com.rchdliang.copymanga_neo.multiplatform.ui.components.LocalEnableIosImageEnhancement
+import com.rchdliang.copymanga_neo.multiplatform.ui.components.LocalIosImageEnhancementEnabled
+import com.rchdliang.copymanga_neo.multiplatform.ui.components.LocalUiPlatform
 import kotlin.math.roundToInt
 
 internal enum class ReaderRestoreMode(val label: String) {
@@ -210,6 +213,25 @@ internal fun ReaderQualityControls(
     onToolsChange: ((ReaderToolsSettings) -> ReaderToolsSettings) -> Unit,
     sharpnessStatus: String? = null,
 ) {
+    val optionalEnhancement = LocalUiPlatform.current?.supportsOptionalImageEnhancement == true
+    val optionalEnhancementEnabled = LocalIosImageEnhancementEnabled.current
+    val enableOptionalEnhancement = LocalEnableIosImageEnhancement.current
+    if (optionalEnhancement && !optionalEnhancementEnabled) {
+        ReaderQualitySection {
+            Text("图片增强未启用", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            Text(
+                "iOS 支持按需启用 Anime4K 画质修复（Apple Metal）与 Skia 锐化；未启用时不占 GPU 与内存资源。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (enableOptionalEnhancement != null) {
+                FilledTonalButton(onClick = enableOptionalEnhancement) {
+                    Text("安装并启用图片增强", color = MaterialTheme.colorScheme.onSecondaryContainer)
+                }
+            }
+        }
+        return
+    }
     val selection = tools.restoreSelection()
     val sharpeningEnabled = selection.mode == ReaderRestoreMode.OFF
     ReaderQualitySection {

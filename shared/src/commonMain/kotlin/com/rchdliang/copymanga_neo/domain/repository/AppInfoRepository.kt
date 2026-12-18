@@ -10,6 +10,6 @@ interface AppInfoRepository {
 }
 
 object ProjectLinks {
-    const val GITHUB = "https://github.com/rchdliang/CopyManga_Neo"
-    const val RELEASES_API = "https://api.github.com/repos/rchdliang/CopyManga_Neo/releases"
+    const val GITHUB = "https://github.com/VCE1/CopyManga_Neo"
+    const val RELEASES_API = "https://api.github.com/repos/VCE1/CopyManga_Neo/releases"
 }

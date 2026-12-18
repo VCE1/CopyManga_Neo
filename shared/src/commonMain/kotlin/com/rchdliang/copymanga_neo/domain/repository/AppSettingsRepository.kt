@@ -18,6 +18,9 @@ interface AppSettingsRepository {
     suspend fun setBlurNovelIllustrationPreviews(enabled: Boolean): Result<Unit>
     suspend fun setSimplifyChinese(enabled: Boolean): Result<Unit>
     suspend fun setSimplifyNovelText(enabled: Boolean): Result<Unit>
+    suspend fun setCommentsEnabled(enabled: Boolean): Result<Unit>
+    suspend fun setDownloadChapterComments(enabled: Boolean): Result<Unit>
+    suspend fun setIosImageEnhancementEnabled(enabled: Boolean): Result<Unit>
     suspend fun initializeChineseDefault(languageTag: String): Result<Unit>
     suspend fun setComicImageConcurrency(count: Int): Result<Unit>
     suspend fun setComicDownloadLimitKiB(limit: Int): Result<Unit>

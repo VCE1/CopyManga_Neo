@@ -12,12 +12,12 @@ class GitHubMetadataTest {
     private fun binaries(tag: String, vararg names: String) = buildJsonArray {
         for (name in names) add(buildJsonObject {
             put("name", name)
-            put("browser_download_url", "https://github.com/rchdliang/CopyManga_Neo/releases/download/$tag/$name")
+            put("browser_download_url", "https://github.com/VCE1/CopyManga_Neo/releases/download/$tag/$name")
         })
     }
 
     @Test fun appAssetsAcceptOnlyUploadedDownloadsForThisRepositoryAndTag() = runTest {
-        val prefix = "https://github.com/rchdliang/CopyManga_Neo/releases/download/v1.2.3/"
+        val prefix = "https://github.com/VCE1/CopyManga_Neo/releases/download/v1.2.3/"
         val name = "CopyMangaNeo_android_1.2.3-1a2b3c4+234_arm64-v8a.apk"
         val encoded = prefix + name.replace("+", "%2B")
         val payload = buildJsonArray { add(buildJsonObject {
@@ -30,7 +30,7 @@ class GitHubMetadataTest {
                 asset(prefix + name)
                 asset(encoded.replace("https://", "http://"))
                 asset(encoded.replace("github.com", "github.com.evil.invalid"))
-                asset(encoded.replace("rchdliang", "someone-else"))
+                asset(encoded.replace("VCE1", "someone-else"))
                 asset(encoded.replace("v1.2.3/", "v1.2.4/"))
                 asset(encoded + ".sha256")
                 asset(encoded + "?redirect=elsewhere")

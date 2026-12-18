@@ -60,11 +60,11 @@ nucleus.application {
         packageName = "CopyMangaNeo"
         packageVersion = rootProject.extra["copyMangaVersionName"] as String
         description = "CopyManga Neo multiplatform client"
-        vendor = "rchdliang"
+        vendor = "sakana.moe"
         if (hostIsMacOS) targetFormats(TargetFormat.Dmg, TargetFormat.Zip)
         else targetFormats(TargetFormat.Portable)
         macOS {
-            bundleID = "com.rchdliang.copymanga_neo.desktop"
+            bundleID = "sakana.moe.copymanga_neo.desktop"
             dockName = "CopyManga Neo"
             appCategory = "public.app-category.entertainment"
             minimumSystemVersion = "12.0"

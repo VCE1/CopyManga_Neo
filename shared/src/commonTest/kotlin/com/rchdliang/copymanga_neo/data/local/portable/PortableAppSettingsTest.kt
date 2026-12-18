@@ -183,4 +183,25 @@ class PortableAppSettingsTest {
         assertFalse(restored.getSearchCompactLayout(keywordSearch = true).getOrThrow())
         assertFalse(restored.getSearchCompactLayout(keywordSearch = false).getOrThrow())
     }
+
+    @Test fun commentsAndIosEnhancementDefaultOffAndPersist() = runTest {
+        val documents = Documents()
+        val settings = PortableAppSettings(documents)
+        settings.initialize().getOrThrow()
+        val initial = settings.settings.first()
+        assertFalse(initial.commentsEnabled)
+        assertFalse(initial.downloadChapterComments)
+        assertFalse(initial.iosImageEnhancementEnabled)
+
+        settings.setCommentsEnabled(true).getOrThrow()
+        settings.setDownloadChapterComments(true).getOrThrow()
+        settings.setIosImageEnhancementEnabled(true).getOrThrow()
+
+        val restored = PortableAppSettings(documents)
+        restored.initialize().getOrThrow()
+        val loaded = restored.settings.first()
+        assertTrue(loaded.commentsEnabled)
+        assertTrue(loaded.downloadChapterComments)
+        assertTrue(loaded.iosImageEnhancementEnabled)
+    }
 }

@@ -340,10 +340,12 @@ internal fun ReaderImageItem(
 
                     is AsyncImagePainter.State.Error -> {
                         val error = result
+                        val riskControlled = remember(error) {
+                            generateSequence(error.result.throwable) { it.cause }
+                                .any { it is com.rchdliang.copymanga_neo.domain.repository.RiskControlException }
+                        }
                         LaunchedEffect(path, retryKey, isActivePage) {
                             onImageError()
-                            val riskControlled = generateSequence(error.result.throwable) { it.cause }
-                                .any { it is com.rchdliang.copymanga_neo.domain.repository.RiskControlException }
                             if (isActivePage && !riskControlled && automaticRetries < tools.imageRetries) {
                                 delay((700L * (automaticRetries + 1)).milliseconds)
                                 automaticRetries++
@@ -355,9 +357,10 @@ internal fun ReaderImageItem(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                "图片加载失败，点按重试",
+                                if (riskControlled) "触发风控，请求受限，请稍后点按重试" else "图片加载失败，点按重试",
                                 color = Color.White,
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(horizontal = 24.dp)
                             )
                         }
                     }

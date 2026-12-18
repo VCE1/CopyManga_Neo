@@ -36,17 +36,35 @@ class PortableBackupCodecTest {
         assertFails { PortableBackupCodec.reading(PortableBackupCodec.reading(LocalReadingSnapshot(records = listOf(record)))) }
     }
     @Test fun fullVersionTwoBackupRoundTripsWithoutCredentials() {
-        val value = SettingsBackup(AppSettings(predictiveBackEnabled = false, simplifyNovelText = false), ReaderPreferences(firstPageSingle = false), HomeRankPreferences(),
-            PortableBackupCodec.reading(LocalReadingSnapshot()).toString(), PortableBackupCodec.tools(ReaderToolsSettings()).toString(),
+        val value = SettingsBackup(
+            AppSettings(
+                predictiveBackEnabled = false,
+                simplifyNovelText = false,
+                commentsEnabled = true,
+                downloadChapterComments = true,
+                iosImageEnhancementEnabled = true
+            ),
+            ReaderPreferences(firstPageSingle = false),
+            HomeRankPreferences(),
+            PortableBackupCodec.reading(LocalReadingSnapshot()).toString(),
+            PortableBackupCodec.tools(ReaderToolsSettings()).toString(),
             mapOf("book" to ReaderPreferences("LEFT_TO_RIGHT", "FIT_WIDTH", "AUTO", firstPageSingle = true),
-                "inherited" to ReaderPreferences()))
+                "inherited" to ReaderPreferences())
+        )
         val text = PortableBackupCodec.encode(value)
         assertEquals(value, PortableBackupCodec.decode(text))
         val root = Json.parseToJsonElement(text).jsonObject
-        val legacySettings = JsonObject(root.getValue("settings").jsonObject - "predictiveBackEnabled" - "simplifyNovelText")
+        val legacySettings = JsonObject(
+            root.getValue("settings").jsonObject - "predictiveBackEnabled" - "simplifyNovelText" -
+                "commentsEnabled" - "downloadChapterComments" - "iosImageEnhancementEnabled"
+        )
         val legacyBackup = JsonObject(root + ("settings" to legacySettings)).toString()
-        assertTrue(PortableBackupCodec.decode(legacyBackup).settings.predictiveBackEnabled)
-        assertTrue(PortableBackupCodec.decode(legacyBackup).settings.simplifyNovelText)
+        val decodedLegacy = PortableBackupCodec.decode(legacyBackup).settings
+        assertTrue(decodedLegacy.predictiveBackEnabled)
+        assertTrue(decodedLegacy.simplifyNovelText)
+        assertFalse(decodedLegacy.commentsEnabled)
+        assertFalse(decodedLegacy.downloadChapterComments)
+        assertFalse(decodedLegacy.iosImageEnhancementEnabled)
         assertFalse(text.contains("password", ignoreCase = true))
         assertFalse(text.contains("token", ignoreCase = true))
     }
