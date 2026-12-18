@@ -187,10 +187,13 @@ jobs:
             -Pkotlin.compiler.execution.strategy=in-process `
             "-Dorg.gradle.jvmargs=-Xmx1536m -Dfile.encoding=UTF-8" --stacktrace
       - name: Verify Windows packaged configuration
-        if: ${{ secrets.COPYMANGA_TAP_STRING != '' }}
         env:
           COPYMANGA_TAP_STRING: ${{ secrets.COPYMANGA_TAP_STRING }}
-        run: python .github/scripts/verify-app-config.py desktop-native desktopApp/build/compose/binaries/main/graalvm-app/CopyMangaNeo
+        shell: pwsh
+        run: |
+          if (-not [string]::IsNullOrWhiteSpace($env:COPYMANGA_TAP_STRING)) {
+            python .github/scripts/verify-app-config.py desktop-native desktopApp/build/compose/binaries/main/graalvm-app/CopyMangaNeo
+          }
       - name: Upload Windows installer and portable ZIP
         uses: actions/upload-artifact@v7
         with:
@@ -257,10 +260,12 @@ jobs:
           path: ~/.konan
           key: ${{ steps.konan-cache.outputs.cache-primary-key }}
       - name: Verify iOS packaged configuration
-        if: ${{ secrets.COPYMANGA_TAP_STRING != '' }}
         env:
           COPYMANGA_TAP_STRING: ${{ secrets.COPYMANGA_TAP_STRING }}
-        run: python3 .github/scripts/verify-app-config.py ios 'build/CopyMangaNeo_ios_*_arm64_unsigned.ipa'
+        run: |
+          if [ -n "$COPYMANGA_TAP_STRING" ]; then
+            python3 .github/scripts/verify-app-config.py ios 'build/CopyMangaNeo_ios_*_arm64_unsigned.ipa'
+          fi
       - name: Record iOS artifact name
         id: upload
         env:
