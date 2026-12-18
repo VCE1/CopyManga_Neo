@@ -9,7 +9,7 @@ import org.junit.Test
 class DebugApplicationIdentityTest {
     @Test fun debugBuildUsesCmpInstallIdentity() {
         assertTrue(BuildConfig.DEBUG)
-        assertEquals("com.rchdliang.copymanga_neo", BuildConfig.APPLICATION_ID)
+        assertEquals("sakana.moe.copymanga_neo", BuildConfig.APPLICATION_ID)
         assertFalse(BuildConfig.VERSION_NAME.contains("migrationtest"))
     }
 

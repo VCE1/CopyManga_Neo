@@ -264,8 +264,8 @@ private fun ReaderControlButton(
 @Composable
 fun ReaderToolsOptions(
     settings: ReaderToolsSettings,
-    onChange: ((ReaderToolsSettings) -> ReaderToolsSettings) -> Unit,
-    showCommentsOption: Boolean = true
+    showCommentsOption: Boolean = true,
+    onChange: ((ReaderToolsSettings) -> ReaderToolsSettings) -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(GroupedListGap)) {
         ReaderSettingSwitch(Icons.Outlined.Animation, "翻页动画", settings.pageAnimation, last = false) { value ->
