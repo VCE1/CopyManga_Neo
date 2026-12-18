@@ -4,6 +4,7 @@ import com.rchdliang.copymanga_neo.multiplatform.ui.components.MouseDragLazyColu
 import com.rchdliang.copymanga_neo.multiplatform.ui.components.horizontalScrollWithMouse
 import com.rchdliang.copymanga_neo.multiplatform.ui.components.metadataText
 
+import com.rchdliang.copymanga_neo.multiplatform.ui.components.LocalCommentsEnabled
 import com.rchdliang.copymanga_neo.multiplatform.ui.components.LocalRouteActive
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -264,9 +265,9 @@ private fun ReaderControlButton(
 @Composable
 fun ReaderToolsOptions(
     settings: ReaderToolsSettings,
-    showCommentsOption: Boolean = true,
     onChange: ((ReaderToolsSettings) -> ReaderToolsSettings) -> Unit
 ) {
+    val showCommentsOption = LocalCommentsEnabled.current
     Column(verticalArrangement = Arrangement.spacedBy(GroupedListGap)) {
         ReaderSettingSwitch(Icons.Outlined.Animation, "翻页动画", settings.pageAnimation, last = false) { value ->
             onChange { it.copy(pageAnimation = value) }

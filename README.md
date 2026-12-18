@@ -7,7 +7,6 @@
 > - **包名独立**：Android（`sakana.moe.copymanga_neo`）、iOS（`sakana.moe.copymanga-neo`）、桌面端（`sakana.moe.copymanga_neo.desktop`）均与原版隔离，可独立安装。
 > - **iOS / iPad 封禁与风控提示优化**：触发风控或无法访问时提供非阻断的返回与重试操作，避免在 iOS/iPad 上被全屏死页面卡死。
 > - **全局评论开关**：设置中可完整关闭评论（默认关闭评论及离线评论下载）；关闭后隐藏详情页/阅读器/下载相关的全部评论 UI 且不再请求任何评论接口。
-> - **iOS 可选图片增强**：iOS 端支持在设置/阅读器中按需开启或停用图片增强（Skia 锐化 + 基于 Apple Metal 的 Anime4K 画质修复）。
 
 <div align="center">
   <img width="128" height="128" src="app/src/main/ic_launcher-playstore.png" alt="CopyManga Neo 图标">

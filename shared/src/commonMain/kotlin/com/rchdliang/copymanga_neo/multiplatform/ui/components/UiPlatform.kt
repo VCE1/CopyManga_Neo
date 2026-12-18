@@ -34,7 +34,6 @@ interface UiPlatform {
     val bottomNavigationBarInsetReduction: Dp get() = 0.dp
     val supportsPredictiveBack: Boolean get() = false
     val supportsScreenOrientation: Boolean get() = false
-    val supportsOptionalImageEnhancement: Boolean get() = false
     val supportedProxyModes: List<ProxyMode> get() = listOf(ProxyMode.SYSTEM, ProxyMode.DIRECT, ProxyMode.MANUAL)
     /** 没有兼容原生安装包的平台保留发布页入口。 */
     val appReleaseTarget: com.rchdliang.copymanga_neo.domain.model.AppReleaseTarget? get() = null
@@ -146,8 +145,6 @@ class UiBackDispatcher {
 val LocalUiPlatform = staticCompositionLocalOf<UiPlatform?> { null }
 internal val LocalPredictiveBackEnabled = compositionLocalOf { true }
 internal val LocalCommentsEnabled = compositionLocalOf { true }
-internal val LocalIosImageEnhancementEnabled = compositionLocalOf { false }
-internal val LocalEnableIosImageEnhancement = compositionLocalOf<(() -> Unit)?> { null }
 
 /** Outgoing animated destinations must never consume input for the visible destination. */
 internal val LocalRouteActive = staticCompositionLocalOf { true }

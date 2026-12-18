@@ -280,10 +280,6 @@ fun CopyMangaApp(
         LocalAppImageLoader provides appImageLoader, LocalStartupTrace provides repositories.startupTrace,
         LocalPredictiveBackEnabled provides preferences.predictiveBackEnabled,
         LocalCommentsEnabled provides preferences.commentsEnabled,
-        LocalIosImageEnhancementEnabled provides preferences.iosImageEnhancementEnabled,
-        LocalEnableIosImageEnhancement provides {
-            appUiScope.launch { repositories.appSettings.setIosImageEnhancementEnabled(true) }
-        },
         LocalReaderCtrlWheelPinchSteps provides platforms.reader.ctrlWheelPinchStepsPerDoubling,
         LocalNovelReaderPlatform provides platforms.novel, LocalComicExportPlatform provides platforms.export) {
         MetadataTextHost(preferences.simplifyChinese, repositories.chineseDictionary, simplifyNovelText = preferences.simplifyNovelText) {

@@ -1335,7 +1335,7 @@ fun ReaderSuccessContent(
             editingInfo = true
         },
         pageLayout = tools.pageLayout,
-        turnSettings = { ReaderToolsOptions(tools, onToolsChange, showCommentsOption = commentsFeatureEnabled) },
+        turnSettings = { ReaderToolsOptions(tools, onToolsChange) },
         loadingSettings = { ReaderLoadingOptions(tools, onToolsChange) },
         pairingSettings = {
             val current = displayedPage ?: page

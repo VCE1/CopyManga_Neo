@@ -1,4 +1,4 @@
-﻿param(
+param(
     [string]$Adb = 'adb',
     [string]$Serial,
     [ValidateRange(1, 20)][int]$Runs = 5,

@@ -30,7 +30,6 @@ import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.AspectRatio
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Notifications
@@ -112,7 +111,6 @@ internal fun SettingsScreen(
         onNovelIllustrationBlurChange = viewModel::setBlurNovelIllustrationPreviews,
         onCommentsEnabledChange = viewModel::setCommentsEnabled,
         onDownloadChapterCommentsChange = viewModel::setDownloadChapterComments,
-        onIosImageEnhancementChange = viewModel::setIosImageEnhancementEnabled,
         onImageConcurrencyChange = viewModel::setComicImageConcurrency,
         onDownloadLimitChange = viewModel::setComicDownloadLimitKiB,
         onNavigateBack = onNavigateBack,
@@ -149,7 +147,6 @@ internal fun SettingsPage(
     onNovelIllustrationBlurChange: (Boolean) -> Unit = {},
     onCommentsEnabledChange: (Boolean) -> Unit = {},
     onDownloadChapterCommentsChange: (Boolean) -> Unit = {},
-    onIosImageEnhancementChange: (Boolean) -> Unit = {},
     onImageConcurrencyChange: (Int) -> Unit = {},
     onDownloadLimitChange: (Int) -> Unit = {},
     onNavigateBack: () -> Unit,
@@ -319,18 +316,6 @@ internal fun SettingsPage(
                     enabled = enabled,
                     onChange = onCommentsEnabledChange
                 )
-                if (LocalUiPlatform.current?.supportsOptionalImageEnhancement == true) {
-                    ProfileSectionTitle("图片增强（iOS）")
-                    ProfileSwitchItem(
-                        Icons.Outlined.AutoAwesome,
-                        "安装并启用图片增强",
-                        if (state.settings.iosImageEnhancementEnabled) "已启用 Apple Metal 画质修复与 Skia 锐化" else "未启用；按需开启，关闭时不加载着色器与 GPU 缓存",
-                        0, 1,
-                        checked = state.settings.iosImageEnhancementEnabled,
-                        enabled = enabled,
-                        onChange = onIosImageEnhancementChange
-                    )
-                }
                 ProfileSectionTitle("恢复")
                 ProfileListItem(
                     Icons.Outlined.Restore, "恢复阅读默认值", "仅恢复全局默认值",

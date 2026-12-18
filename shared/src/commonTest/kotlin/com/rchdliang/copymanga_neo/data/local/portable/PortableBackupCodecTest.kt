@@ -41,8 +41,7 @@ class PortableBackupCodecTest {
                 predictiveBackEnabled = false,
                 simplifyNovelText = false,
                 commentsEnabled = true,
-                downloadChapterComments = true,
-                iosImageEnhancementEnabled = true
+                downloadChapterComments = true
             ),
             ReaderPreferences(firstPageSingle = false),
             HomeRankPreferences(),
@@ -56,7 +55,7 @@ class PortableBackupCodecTest {
         val root = Json.parseToJsonElement(text).jsonObject
         val legacySettings = JsonObject(
             root.getValue("settings").jsonObject - "predictiveBackEnabled" - "simplifyNovelText" -
-                "commentsEnabled" - "downloadChapterComments" - "iosImageEnhancementEnabled"
+                "commentsEnabled" - "downloadChapterComments"
         )
         val legacyBackup = JsonObject(root + ("settings" to legacySettings)).toString()
         val decodedLegacy = PortableBackupCodec.decode(legacyBackup).settings
@@ -64,7 +63,6 @@ class PortableBackupCodecTest {
         assertTrue(decodedLegacy.simplifyNovelText)
         assertFalse(decodedLegacy.commentsEnabled)
         assertFalse(decodedLegacy.downloadChapterComments)
-        assertFalse(decodedLegacy.iosImageEnhancementEnabled)
         assertFalse(text.contains("password", ignoreCase = true))
         assertFalse(text.contains("token", ignoreCase = true))
     }

@@ -99,7 +99,6 @@ class SettingsViewModel(
     fun setSimplifyNovelText(enabled: Boolean) = save { repository.setSimplifyNovelText(enabled) }
     fun setCommentsEnabled(enabled: Boolean) = save { repository.setCommentsEnabled(enabled) }
     fun setDownloadChapterComments(enabled: Boolean) = save { repository.setDownloadChapterComments(enabled) }
-    fun setIosImageEnhancementEnabled(enabled: Boolean) = save { repository.setIosImageEnhancementEnabled(enabled) }
     fun setSimplifyChinese(enabled: Boolean) = save {
         if (enabled) {
             mutableState.update { it.copy(isDictionaryDownloading = true) }

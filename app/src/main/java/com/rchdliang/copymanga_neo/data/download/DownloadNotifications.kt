@@ -182,7 +182,10 @@ internal class DownloadNotifications(private val context: Context) {
             if (completed.all { it.kind == DownloadKind.NOVEL }) "正文和插图下载完成 · $count 卷"
             else if (completed.any { it.kind == DownloadKind.NOVEL }) "作品下载完成 · $count 项"
             else if (completed.any { it.statusText.contains("部分评论") })
-            "图片下载完成 · $count 章，部分评论未完整下载" else "章节和评论下载完成 · $count 章"
+                "图片下载完成 · $count 章，部分评论未完整下载"
+            else if (completed.any { it.statusText.contains("和评论") })
+                "章节和评论下载完成 · $count 章"
+            else "章节下载完成 · $count 章"
         manager.notify(
             COMPLETED_ID, NotificationCompat.Builder(context, COMPLETED_CHANNEL)
                 .setSmallIcon(R.drawable.ic_download_done_notification)

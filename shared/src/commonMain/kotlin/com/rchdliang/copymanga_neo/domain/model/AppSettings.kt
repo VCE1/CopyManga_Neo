@@ -33,7 +33,6 @@ data class AppSettings(
     val simplifyNovelText: Boolean = true,
     val commentsEnabled: Boolean = false,
     val downloadChapterComments: Boolean = false,
-    val iosImageEnhancementEnabled: Boolean = false,
     val themePalette: AppThemePalette = AppThemePalette(),
     val ignoredUpdateBuild: Int? = null
 )
